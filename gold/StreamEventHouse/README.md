@@ -70,15 +70,6 @@ The queries use `arg_max(event_timestamp, *)` for selected latest-state metrics.
 - **Delayed shipments:** the query identifies shipments with no actual delivery date whose expected date has passed. Confirm how cancelled, returned, or otherwise closed shipments should be treated.
 - **Total Events:** this is a lifetime count of records visible in the external table, not a count of unique business transactions or necessarily a live events-per-second measure.
 
-## Suggested repository location
-
-```text
-Global Retail Supply Chain & Inventory Intelligence Platform/
-└── Eventhouse/
-    ├── retail_eventhouse_dashboard.kql
-    └── README.md
-```
-
 ## Notes
 
 - The queries are read-only and use `external_table('silverRetailStream')`.
