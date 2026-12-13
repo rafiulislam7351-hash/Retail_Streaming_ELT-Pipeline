@@ -1,0 +1,165 @@
+// ============================================================
+// GLOBAL RETAIL SUPPLY CHAIN & INVENTORY INTELLIGENCE PLATFORM
+// Eventhouse: Retail Real-Time Operations Dashboard
+// Source: external_table('silverRetailStream')
+// Purpose: Operational monitoring for retail teams
+//
+// IMPORTANT:
+// - These are KQL queries, not SQL.
+// - Validate the event grain and update semantics of each field.
+// - Latest-state queries use arg_max(event_timestamp, *) to select
+//   the latest record for each business key.
+// - Sales totals assume the latest record per order represents the
+//   final order-level total. If events are line-level, aggregate using
+//   the correct order-line key instead.
+// - Currency values are not converted; compare revenue only when
+//   records use the same currency or after applying FX conversion.
+// ============================================================
+
+
+// ------------------------------------------------------------
+// 1. TOTAL EVENTS — KPI
+// ------------------------------------------------------------
+// Counts all records exposed by the external table.
+// If you need a time-window KPI, add a where clause on event_timestamp.
+
+external_table('silverRetailStream')
+| summarize Total_Events = count()
+
+
+// ------------------------------------------------------------
+// 2. INVENTORY BY STOCK STATUS — DONUT CHART
+// ------------------------------------------------------------
+// Uses the latest record per product / warehouse / store combination.
+// Counts distinct products within each stock status.
+
+external_table('silverRetailStream')
+| summarize arg_max(event_timestamp, *) by product_id, warehouse_id, store_id
+| summarize Total_Products = dcount(product_id) by stock_status
+| order by Total_Products desc
+
+
+// ------------------------------------------------------------
+// 3. CRITICAL STOCK ALERTS — TABLE
+// ------------------------------------------------------------
+// Shows the latest inventory record for each product / location,
+// then filters products at or below safety stock.
+
+external_table('silverRetailStream')
+| summarize arg_max(event_timestamp, *) by product_id, warehouse_id, store_id
+| where available_stock <= safety_stock
+| project
+    product_id,
+    product_name,
+    warehouse_name,
+    store_name,
+    available_stock,
+    safety_stock,
+    reorder_point,
+    stock_status,
+    event_timestamp
+| order by available_stock asc
+
+
+// ------------------------------------------------------------
+// 4. WAREHOUSE INVENTORY — BAR CHART
+// ------------------------------------------------------------
+// Aggregates latest product/location inventory records by warehouse.
+// Assumes available_stock is a current-state value in each latest record.
+
+external_table('silverRetailStream')
+| summarize arg_max(event_timestamp, *) by product_id, warehouse_id, store_id
+| summarize
+    Total_Available_Stock = sum(available_stock),
+    Total_Products = dcount(product_id)
+    by warehouse_name
+| order by Total_Available_Stock desc
+
+
+// ------------------------------------------------------------
+// 5. ORDER STATUS — DONUT CHART
+// ------------------------------------------------------------
+// Uses the latest event per order so an order is counted once
+// under its latest known status.
+
+external_table('silverRetailStream')
+| where isnotempty(order_id)
+| summarize arg_max(event_timestamp, *) by order_id
+| summarize Total_Orders = count() by order_status
+| order by Total_Orders desc
+
+
+// ------------------------------------------------------------
+// 6. SALES BY CHANNEL — COLUMN CHART
+// ------------------------------------------------------------
+// Uses the latest record per order to avoid summing repeated order
+// updates. Assumes total_amount is an order-level amount.
+// For line-level amounts, group by order_line_id instead.
+// Currency values are not normalized in this query.
+
+external_table('silverRetailStream')
+| where isnotempty(order_id)
+| summarize arg_max(event_timestamp, *) by order_id
+| summarize
+    Total_Revenue = sum(total_amount),
+    Total_Orders = count()
+    by sales_channel, currency
+| order by Total_Revenue desc
+
+
+// ------------------------------------------------------------
+// 7. DELAYED SHIPMENTS — TABLE
+// ------------------------------------------------------------
+// Selects the latest event per shipment before checking delivery status.
+
+external_table('silverRetailStream')
+| where isnotempty(shipment_id)
+| summarize arg_max(event_timestamp, *) by shipment_id
+| where isnotnull(expected_delivery_date)
+| where isnull(actual_delivery_date)
+| where expected_delivery_date < now()
+| project
+    shipment_id,
+    tracking_number,
+    shipping_carrier,
+    warehouse_name,
+    store_name,
+    expected_delivery_date,
+    shipment_status,
+    event_timestamp
+| order by expected_delivery_date asc
+
+
+// ------------------------------------------------------------
+// 8. SUPPLIER PERFORMANCE — BAR CHART
+// ------------------------------------------------------------
+// Uses the latest record per supplier/product pair to reduce
+// repeated-event weighting. This is a descriptive supplier profile,
+// not a confirmed on-time delivery KPI.
+
+external_table('silverRetailStream')
+| where isnotnull(supplier_id)
+| summarize arg_max(event_timestamp, *) by supplier_id, product_id
+| summarize
+    Average_Supplier_Rating = avg(supplier_rating),
+    Average_Lead_Time_Days = avg(todouble(supplier_lead_time_days)),
+    Total_Products = dcount(product_id)
+    by supplier_name
+| order by Average_Supplier_Rating desc
+
+
+// ------------------------------------------------------------
+// 9. SHIPPING EMISSIONS — COLUMN CHART
+// ------------------------------------------------------------
+// Uses the latest record per shipment to avoid counting repeated
+// shipment updates multiple times.
+
+external_table('silverRetailStream')
+| where isnotempty(shipment_id)
+| summarize arg_max(event_timestamp, *) by shipment_id
+| summarize
+    Total_Emissions_KG = sum(shipping_emissions_kg),
+    Total_Distance_KM = sum(shipping_distance_km),
+    Total_Shipments = count()
+    by shipping_carrier
+| order by Total_Emissions_KG desc
