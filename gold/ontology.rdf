@@ -1,0 +1,799 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE rdf:RDF [
+	<!ENTITY rdf 'http://www.w3.org/1999/02/22-rdf-syntax-ns#'>
+	<!ENTITY rdfs 'http://www.w3.org/2000/01/rdf-schema#'>
+	<!ENTITY xsd 'http://www.w3.org/2001/XMLSchema#'>
+	<!ENTITY owl 'http://www.w3.org/2002/07/owl#'>
+	<!ENTITY skos 'http://www.w3.org/2004/02/skos/core#'>
+	<!ENTITY fabric 'https://fabric.microsoft.com/ontology/7434f7e1-e403-4928-9f3d-e999377476f9#'>
+]>
+<rdf:RDF xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" xmlns:xsd="http://www.w3.org/2001/XMLSchema#" xmlns:owl="http://www.w3.org/2002/07/owl#" xmlns:skos="http://www.w3.org/2004/02/skos/core#" xmlns:fabric="https://fabric.microsoft.com/ontology/7434f7e1-e403-4928-9f3d-e999377476f9#" xmlns:ns0="urn:fabric-internal:" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <owl:Ontology rdf:about="https://fabric.microsoft.com/ontology/7434f7e1-e403-4928-9f3d-e999377476f9">
+    <rdfs:label rdf:datatype="&xsd;string">RetailDataContext</rdfs:label>
+  </owl:Ontology>
+  <owl:ObjectProperty rdf:about="&fabric;Containing%20Product">
+    <rdfs:comment rdf:datatype="&xsd;string">Represents the products included in retail transactions. This relationship enables product-level sales analysis, transaction composition analysis, and product demand tracking.
+
+Additional Metadata
+- Business Domain: Retail Sales
+- Relationship Category: Transaction-Product
+- Business Purpose: Product sales and demand analysis
+- Validation: Confirm that each relevant fact_retail record identifies the product associated with its transaction.
+- Cardinality: One transaction can contain multiple products; one product can appear in multiple transactions.</rdfs:comment>
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">Containing Product</rdfs:label>
+    <rdfs:range rdf:resource="&fabric;Product" />
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="&fabric;Customer">
+    <rdfs:label rdf:datatype="&xsd;string">Customer</rdfs:label>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="&fabric;Customer%20Placing%20Retail%20tnx">
+    <rdfs:comment rdf:datatype="&xsd;string">Represents the relationship between customers and the retail transactions they initiate. It enables customer purchase analysis, transaction history tracking, and customer behavior analysis.
+
+Additional Metadata
+- Business Domain: Sales and Customer Management
+- Relationship Category: Customer-Transaction
+- Business Purpose: Customer purchase history and sales analysis
+- Validation: Confirm that fact_retail contains a valid customer_key for each relevant transaction.
+- Cardinality: One customer can be associated with multiple transactions.</rdfs:comment>
+    <rdfs:domain rdf:resource="&fabric;Customer" />
+    <rdfs:label rdf:datatype="&xsd;string">Customer Placing Retail tnx</rdfs:label>
+    <rdfs:range rdf:resource="&fabric;Retail%20Transaction" />
+  </owl:ObjectProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Customer__customer_key">
+    <rdfs:domain rdf:resource="&fabric;Customer" />
+    <rdfs:label rdf:datatype="&xsd;string">customer_key</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Customer__is_current">
+    <rdfs:comment rdf:datatype="&xsd;string">Indicates whether a dimension record represents the current version of an entity. A value of true identifies the active version, while false identifies a historical version.</rdfs:comment>
+    <rdfs:domain rdf:resource="&fabric;Customer" />
+    <rdfs:label rdf:datatype="&xsd;string">is_current</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;boolean" />
+    <ns1:businessMeaning rdf:datatype="&xsd;string" xmlns:ns1="urn:custom:">Current Record Indicator</ns1:businessMeaning>
+    <ns2:category rdf:datatype="&xsd;string" xmlns:ns2="urn:custom:">Historical Data Management</ns2:category>
+    <ns3:dataClassification rdf:datatype="&xsd;string" xmlns:ns3="urn:custom:">Status Attribute</ns3:dataClassification>
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Customer__valid_from">
+    <rdfs:domain rdf:resource="&fabric;Customer" />
+    <rdfs:label rdf:datatype="&xsd;string">valid_from</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Customer__valid_to">
+    <rdfs:domain rdf:resource="&fabric;Customer" />
+    <rdfs:label rdf:datatype="&xsd;string">valid_to</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:ObjectProperty rdf:about="&fabric;Fullfilling">
+    <rdfs:comment rdf:datatype="&xsd;string">Represents the relationship between warehouses and retail transactions fulfilled or supported by those warehouses. This relationship enables warehouse fulfillment analysis, shipment tracking, and warehouse-level operational performance monitoring.
+
+Additional Metadata
+- Business Domain: Supply Chain and Fulfillment
+- Relationship Category: Warehouse-Transaction
+- Business Purpose: Fulfillment tracking and warehouse performance analysis
+- Validation: Confirm that fact_retail contains the warehouse responsible for fulfilling the associated transaction. If it only records the warehouse where an event occurred, that may not establish fulfillment responsibility.</rdfs:comment>
+    <rdfs:domain rdf:resource="&fabric;Warehouse" />
+    <rdfs:label rdf:datatype="&xsd;string">Fullfilling</rdfs:label>
+    <rdfs:range rdf:resource="&fabric;Retail%20Transaction" />
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="&fabric;Product">
+    <rdfs:label rdf:datatype="&xsd;string">Product</rdfs:label>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="&fabric;Product__is_current">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">is_current</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;boolean" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Product__product_key">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">product_key</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Product__valid_from">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">valid_from</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Product__valid_to">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">valid_to</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="&fabric;Retail%20Transaction">
+    <rdfs:label rdf:datatype="&xsd;string">Retail Transaction</rdfs:label>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="&fabric;Retail%20Transaction__customer_key">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">customer_key</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Retail%20Transaction__product_key">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">product_key</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Retail%20Transaction__store_key">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">store_key</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Retail%20Transaction__supplier_key">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">supplier_key</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Retail%20Transaction__warehouse_key">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">warehouse_key</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:ObjectProperty rdf:about="&fabric;Selling%20Product">
+    <rdfs:comment rdf:datatype="&xsd;string">Represents the association between retail stores and the products sold through them. This relationship supports store-level sales analysis, product performance comparisons, and product distribution analysis.
+
+Additional Metadata
+- Business Domain: Retail Operations
+- Relationship Category: Store-Product Association
+- Business Purpose: Store sales and product performance analysis
+- Validation: Confirm that fact_retail records contain valid store-product associations.
+- Cardinality: A store can sell multiple products, and a product can be sold by multiple stores.</rdfs:comment>
+    <rdfs:domain rdf:resource="&fabric;Store" />
+    <rdfs:label rdf:datatype="&xsd;string">Selling Product</rdfs:label>
+    <rdfs:range rdf:resource="&fabric;Product" />
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="&fabric;Store">
+    <rdfs:label rdf:datatype="&xsd;string">Store</rdfs:label>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="&fabric;Store__is_current">
+    <rdfs:domain rdf:resource="&fabric;Store" />
+    <rdfs:label rdf:datatype="&xsd;string">is_current</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;boolean" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Store__store_key">
+    <rdfs:domain rdf:resource="&fabric;Store" />
+    <rdfs:label rdf:datatype="&xsd;string">store_key</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Store__valid_from">
+    <rdfs:domain rdf:resource="&fabric;Store" />
+    <rdfs:label rdf:datatype="&xsd;string">valid_from</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Store__valid_to">
+    <rdfs:domain rdf:resource="&fabric;Store" />
+    <rdfs:label rdf:datatype="&xsd;string">valid_to</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:ObjectProperty rdf:about="&fabric;Storing%20Product">
+    <rdfs:comment rdf:datatype="&xsd;string">Represents the association between warehouses and the products stored or managed within them. This relationship supports warehouse inventory monitoring, stock distribution analysis, and product availability tracking.
+
+Additional Metadata
+- Business Domain: Warehouse and Inventory Management
+- Relationship Category: Warehouse-Product Association
+- Business Purpose: Warehouse stock visibility and inventory management
+- Validation: Confirm that the fact records represent warehouse inventory or stock activity. If fact_retail only records sales, it may not accurately represent products currently stored in a warehouse.</rdfs:comment>
+    <rdfs:domain rdf:resource="&fabric;Warehouse" />
+    <rdfs:label rdf:datatype="&xsd;string">Storing Product</rdfs:label>
+    <rdfs:range rdf:resource="&fabric;Product" />
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="&fabric;Supplier">
+    <rdfs:label rdf:datatype="&xsd;string">Supplier</rdfs:label>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="&fabric;Supplier__is_current">
+    <rdfs:domain rdf:resource="&fabric;Supplier" />
+    <rdfs:label rdf:datatype="&xsd;string">is_current</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;boolean" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Supplier__supplier_key">
+    <rdfs:domain rdf:resource="&fabric;Supplier" />
+    <rdfs:label rdf:datatype="&xsd;string">supplier_key</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Supplier__valid_from">
+    <rdfs:domain rdf:resource="&fabric;Supplier" />
+    <rdfs:label rdf:datatype="&xsd;string">valid_from</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Supplier__valid_to">
+    <rdfs:domain rdf:resource="&fabric;Supplier" />
+    <rdfs:label rdf:datatype="&xsd;string">valid_to</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:ObjectProperty rdf:about="&fabric;Supplying%20Product">
+    <rdfs:comment rdf:datatype="&xsd;string">Represents the relationship between suppliers and the products they supply. This relationship helps identify which suppliers are associated with specific products and supports supplier-product analysis.
+
+Additional Metadata
+- Business Domain: Supply Chain Management
+- Relationship Category: Supplier-Product Association
+- Business Purpose: Supplier sourcing and product traceability
+- Validation: Confirm that fact_retail records represent actual supplier-product associations. A transaction-based association does not necessarily prove a permanent supplier-product relationship.</rdfs:comment>
+    <rdfs:domain rdf:resource="&fabric;Supplier" />
+    <rdfs:label rdf:datatype="&xsd;string">Supplying Product</rdfs:label>
+    <rdfs:range rdf:resource="&fabric;Product" />
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="&fabric;Warehouse">
+    <rdfs:label rdf:datatype="&xsd;string">Warehouse</rdfs:label>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="&fabric;Warehouse__is_current">
+    <rdfs:domain rdf:resource="&fabric;Warehouse" />
+    <rdfs:label rdf:datatype="&xsd;string">is_current</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;boolean" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Warehouse__valid_from">
+    <rdfs:domain rdf:resource="&fabric;Warehouse" />
+    <rdfs:label rdf:datatype="&xsd;string">valid_from</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Warehouse__valid_to">
+    <rdfs:domain rdf:resource="&fabric;Warehouse" />
+    <rdfs:label rdf:datatype="&xsd;string">valid_to</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;Warehouse__warehouse_key">
+    <rdfs:domain rdf:resource="&fabric;Warehouse" />
+    <rdfs:label rdf:datatype="&xsd;string">warehouse_key</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+    <ns0:qualifiedPropertyName rdf:datatype="&xsd;string">true</ns0:qualifiedPropertyName>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;actual_delivery_date">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">actual_delivery_date</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;actual_demand">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">actual_demand</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;available_stock">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">available_stock</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;batch_id">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">batch_id</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;brand">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">brand</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;category_id">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">category_id</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;currency">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">currency</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;customer_country">
+    <rdfs:domain rdf:resource="&fabric;Customer" />
+    <rdfs:label rdf:datatype="&xsd;string">customer_country</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;customer_email">
+    <rdfs:domain rdf:resource="&fabric;Customer" />
+    <rdfs:label rdf:datatype="&xsd;string">customer_email</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;customer_id">
+    <rdfs:domain rdf:resource="&fabric;Customer" />
+    <rdfs:label rdf:datatype="&xsd;string">customer_id</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;customer_name">
+    <rdfs:domain rdf:resource="&fabric;Customer" />
+    <rdfs:label rdf:datatype="&xsd;string">customer_name</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;customer_segment">
+    <rdfs:domain rdf:resource="&fabric;Customer" />
+    <rdfs:label rdf:datatype="&xsd;string">customer_segment</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;damaged_quantity">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">damaged_quantity</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;date_key">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">date_key</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;discount_amount">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">discount_amount</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;discount_percentage">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">discount_percentage</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;event_date">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">event_date</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;event_id">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">event_id</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;event_timestamp">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">event_timestamp</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;event_type">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">event_type</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;expected_delivery_date">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">expected_delivery_date</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;forecast_accuracy_percentage">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">forecast_accuracy_percentage</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;forecast_demand">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">forecast_demand</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;forecast_error">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">forecast_error</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;fx_rate_to_usd">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">fx_rate_to_usd</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;gross_amount">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">gross_amount</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;inventory_value">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">inventory_value</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;is_active">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">is_active</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;boolean" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;is_perishable">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">is_perishable</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;boolean" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;is_returned">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">is_returned</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;boolean" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;is_temperature_controlled">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">is_temperature_controlled</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;boolean" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;lot_number">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">lot_number</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;opening_stock">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">opening_stock</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;order_date">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">order_date</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;order_id">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">order_id</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;order_line_id">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">order_line_id</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;order_number">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">order_number</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;order_quantity">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">order_quantity</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;order_status">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">order_status</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;payment_method">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">payment_method</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;payment_status">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">payment_status</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;primary_key">
+    <rdfs:domain rdf:resource="&fabric;Customer" />
+    <rdfs:label rdf:datatype="&xsd;string">primary_key</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;product_category">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">product_category</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;product_description">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">product_description</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;product_id">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">product_id</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;product_name">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">product_name</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;product_weight_kg">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">product_weight_kg</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;purchase_order_date">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">purchase_order_date</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;purchase_order_id">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">purchase_order_id</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;purchase_order_number">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">purchase_order_number</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;purchase_order_quantity">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">purchase_order_quantity</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;purchase_order_status">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">purchase_order_status</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;purchase_received_quantity">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">purchase_received_quantity</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;quality_check_status">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">quality_check_status</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;received_quantity">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">received_quantity</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;record_created_at">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">record_created_at</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;record_updated_at">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">record_updated_at</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;refund_amount">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">refund_amount</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;reorder_point">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">reorder_point</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;reorder_quantity">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">reorder_quantity</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;reserved_quantity">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">reserved_quantity</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;return_id">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">return_id</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;return_reason">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">return_reason</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;returned_quantity">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">returned_quantity</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;safety_stock">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">safety_stock</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;sales_channel">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">sales_channel</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;schema_version">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">schema_version</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;selling_price">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">selling_price</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;shipment_date">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">shipment_date</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;dateTime" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;shipment_id">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">shipment_id</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;shipment_status">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">shipment_status</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;shipping_carrier">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">shipping_carrier</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;shipping_cost">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">shipping_cost</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;shipping_distance_km">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">shipping_distance_km</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;shipping_emissions_kg">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">shipping_emissions_kg</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;sku">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">sku</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;sold_quantity">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">sold_quantity</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;source_region">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">source_region</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;source_system">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">source_system</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;stock_status">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">stock_status</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;store_city">
+    <rdfs:domain rdf:resource="&fabric;Store" />
+    <rdfs:label rdf:datatype="&xsd;string">store_city</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;store_country">
+    <rdfs:domain rdf:resource="&fabric;Store" />
+    <rdfs:label rdf:datatype="&xsd;string">store_country</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;store_id">
+    <rdfs:domain rdf:resource="&fabric;Store" />
+    <rdfs:label rdf:datatype="&xsd;string">store_id</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;store_name">
+    <rdfs:domain rdf:resource="&fabric;Store" />
+    <rdfs:label rdf:datatype="&xsd;string">store_name</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;supplier_contact">
+    <rdfs:domain rdf:resource="&fabric;Supplier" />
+    <rdfs:label rdf:datatype="&xsd;string">supplier_contact</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;supplier_country">
+    <rdfs:domain rdf:resource="&fabric;Supplier" />
+    <rdfs:label rdf:datatype="&xsd;string">supplier_country</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;supplier_email">
+    <rdfs:domain rdf:resource="&fabric;Supplier" />
+    <rdfs:label rdf:datatype="&xsd;string">supplier_email</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;supplier_id">
+    <rdfs:domain rdf:resource="&fabric;Supplier" />
+    <rdfs:label rdf:datatype="&xsd;string">supplier_id</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;supplier_lead_time_days">
+    <rdfs:domain rdf:resource="&fabric;Supplier" />
+    <rdfs:label rdf:datatype="&xsd;string">supplier_lead_time_days</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;supplier_name">
+    <rdfs:domain rdf:resource="&fabric;Supplier" />
+    <rdfs:label rdf:datatype="&xsd;string">supplier_name</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;supplier_rating">
+    <rdfs:domain rdf:resource="&fabric;Supplier" />
+    <rdfs:label rdf:datatype="&xsd;string">supplier_rating</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;tax_amount">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">tax_amount</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;tax_percentage">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">tax_percentage</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;temperature_celsius">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">temperature_celsius</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;total_amount">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">total_amount</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;tracking_number">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">tracking_number</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;transaction_id">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">transaction_id</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;unit_cost">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">unit_cost</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;unit_of_measure">
+    <rdfs:domain rdf:resource="&fabric;Product" />
+    <rdfs:label rdf:datatype="&xsd;string">unit_of_measure</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;unit_price">
+    <rdfs:domain rdf:resource="&fabric;Retail%20Transaction" />
+    <rdfs:label rdf:datatype="&xsd;string">unit_price</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;double" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;warehouse_city">
+    <rdfs:domain rdf:resource="&fabric;Warehouse" />
+    <rdfs:label rdf:datatype="&xsd;string">warehouse_city</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;warehouse_country">
+    <rdfs:domain rdf:resource="&fabric;Warehouse" />
+    <rdfs:label rdf:datatype="&xsd;string">warehouse_country</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;warehouse_id">
+    <rdfs:domain rdf:resource="&fabric;Warehouse" />
+    <rdfs:label rdf:datatype="&xsd;string">warehouse_id</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;integer" />
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="&fabric;warehouse_name">
+    <rdfs:domain rdf:resource="&fabric;Warehouse" />
+    <rdfs:label rdf:datatype="&xsd;string">warehouse_name</rdfs:label>
+    <rdfs:range rdf:resource="&xsd;string" />
+  </owl:DatatypeProperty>
+  <ns0:Namespace rdf:about="urn:fabric-internal:namespace:default">
+    <rdfs:label rdf:datatype="&xsd;string">default</rdfs:label>
+  </ns0:Namespace>
+  <ns0:ReusableProperty rdf:about="urn:fabric-internal:reusableProperty:Is_current">
+    <rdfs:label rdf:datatype="&xsd;string">Is_current</rdfs:label>
+  </ns0:ReusableProperty>
+  <ns0:ReusableProperty rdf:about="urn:fabric-internal:reusableProperty:created_at">
+    <rdfs:label rdf:datatype="&xsd;string">created_at</rdfs:label>
+  </ns0:ReusableProperty>
+  <ns0:ReusableProperty rdf:about="urn:fabric-internal:reusableProperty:updated_at">
+    <rdfs:label rdf:datatype="&xsd;string">updated_at</rdfs:label>
+  </ns0:ReusableProperty>
+  <ns0:ReusableProperty rdf:about="urn:fabric-internal:reusableProperty:valid_from">
+    <rdfs:label rdf:datatype="&xsd;string">valid_from</rdfs:label>
+  </ns0:ReusableProperty>
+  <ns0:ReusableProperty rdf:about="urn:fabric-internal:reusableProperty:valid_to">
+    <rdfs:label rdf:datatype="&xsd;string">valid_to</rdfs:label>
+  </ns0:ReusableProperty>
+</rdf:RDF>
