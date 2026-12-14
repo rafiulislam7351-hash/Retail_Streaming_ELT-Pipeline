@@ -2,56 +2,17 @@
 
 ## Overview
 
-This directory documents the **dbt transformation layer** of the Global Retail
-Supply Chain & Inventory Intelligence Platform.
+This directory documents the **dbt transformation layer** of the Global Retail Supply Chain & Inventory Intelligence Platform.
 
-The dbt layer transforms the Silver source data into a dimensional model for
-analytics and executive reporting. It builds five historized dimensions using
-dbt snapshots and reusable macros, then creates the `fact_retail` fact table
-with dimension surrogate keys and event-time-aware joins.
+The dbt layer transforms the Silver source data into a dimensional model for analytics and executive reporting. It builds five historized dimensions using dbt snapshots and reusable macros, then creates the `fact_retail` fact table with dimension surrogate keys and event-time-aware joins.
 
-> **Scope:** This README covers the dbt Gold layer only. It does not document
-> the streaming/operational processing layer.
+> **Scope:** This README covers the dbt Gold layer only. It does not document the streaming/operational processing layer.
 
 ## Architecture
 
-```text
-Silver source
-silver.silverRetailStream
-        |
-        v
-      dbt
-        |
-        +-----------------------------+
-        |                             |
-        v                             v
-  dbt Snapshots                 Baseline models
-  (SCD Type 2)                  (initial history)
-        |                             |
-        +-------------+---------------+
-                      |
-                      v
-             Gold dimensions
-       +--------------+--------------+
-       |              |              |
-       v              v              v
-  dim_customer   dim_product   dim_supplier
-       |              |              |
-       +--------------+--------------+
-                      |
-             +--------+--------+
-             |                 |
-             v                 v
-         dim_store        dim_warehouse
-             |                 |
-             +--------+--------+
-                      |
-                      v
-                 fact_retail
-                      |
-                      v
-           Power BI / executive analytics
-```
+The following diagram illustrates the dbt Gold transformation lineage, including snapshots, baseline models, dimensional models, and the fact table.
+
+![dbt Lineage - Retail Gold Analytics](dbt%20Lineage_%20Retail%20Gold%20Analytics.png)
 
 ## 1. Source
 
@@ -73,8 +34,7 @@ The source is referenced in dbt using:
 {{ source('silver', 'silverRetailStream') }}
 ```
 
-The project also uses `ref()` to define dependencies between dbt models,
-snapshots, and macros.
+The project also uses `ref()` to define dependencies between dbt models, snapshots, and macros.
 
 ## 2. SCD Type 2 Snapshots
 
@@ -88,8 +48,7 @@ Five dbt snapshots track changes to entity attributes:
 | `dim_store_snapshot` | `store_id` | `check` |
 | `dim_warehouse_snapshot` | `warehouse_id` | `check` |
 
-The snapshots use `record_updated_at` as the update timestamp and check
-configured business attributes for changes.
+The snapshots use `record_updated_at` as the update timestamp and check configured business attributes for changes.
 
 The snapshot history provides SCD Type 2 validity metadata:
 
@@ -108,22 +67,15 @@ The project includes one baseline model for each dimension:
 - `dim_store_baseline`
 - `dim_warehouse_baseline`
 
-The baseline models capture the earliest available source event for each
-entity before its snapshot history begins. They provide an initial historical
-version where snapshot tracking started after source events were already
-available.
+The baseline models capture the earliest available source event for each entity before its snapshot history begins. They provide an initial historical version where snapshot tracking started after source events were already available.
 
-The baseline history is combined with snapshot history to build the complete
-dimension output available from the retained source data.
+The baseline history is combined with snapshot history to build the complete dimension output available from the retained source data.
 
-**Historical limitation:** baseline records use the earliest available source
-event. They cannot reconstruct changes that occurred before the available
-source-event history.
+**Historical limitation:** Baseline records use the earliest available source event. They cannot reconstruct changes that occurred before the available source-event history.
 
 ## 4. Reusable SCD Type 2 Dimension Macro
 
-The macro `generate_scd2_dimension` is used to build the five dimension models
-from their baseline and snapshot inputs.
+The macro `generate_scd2_dimension` is used to build the five dimension models from their baseline and snapshot inputs.
 
 It accepts configuration for:
 
@@ -133,17 +85,13 @@ It accepts configuration for:
 - Selected business columns.
 - Surrogate-key column name.
 
-The macro creates a surrogate key from the natural key and validity start
-timestamp, selects the configured attributes, standardizes the validity
-columns, and combines baseline and snapshot records using `UNION ALL`.
+The macro creates a surrogate key from the natural key and validity start timestamp, selects the configured attributes, standardizes the validity columns, and combines baseline and snapshot records using `UNION ALL`.
 
-Each dimension model calls the macro with its own configuration rather than
-repeating the SCD Type 2 SQL.
+Each dimension model calls the macro with its own configuration rather than repeating the SCD Type 2 SQL.
 
 ## 5. Dimension Configuration
 
-The reusable settings are maintained in `dimension_config` in
-`dbt_project.yml`.
+The reusable settings are maintained in `dimension_config` in `dbt_project.yml`.
 
 Each dimension defines:
 
@@ -179,15 +127,13 @@ The five dimension models are:
 | `dim_store` | `store_id` | `store_key` |
 | `dim_warehouse` | `warehouse_id` | `warehouse_key` |
 
-Each dimension contains the selected business attributes and SCD Type 2
-tracking columns:
+Each dimension contains the selected business attributes and SCD Type 2 tracking columns:
 
 - `valid_from`
 - `valid_to`
 - `is_current`
 
-The surrogate key identifies a particular historical version of an entity,
-while the natural key identifies the entity across versions.
+The surrogate key identifies a particular historical version of an entity, while the natural key identifies the entity across versions.
 
 ## 7. Fact Table — `fact_retail`
 
@@ -203,12 +149,11 @@ It includes:
 - Five dimension surrogate keys.
 - `date_key` from `dim_date`.
 
-### SCD Type 2 dimension joins
+### SCD Type 2 Dimension Joins
 
 The fact model dynamically generates joins using `dimension_config`.
 
-Each dimension join matches the source natural key and checks whether the
-event timestamp falls within the dimension version's validity interval:
+Each dimension join matches the source natural key and checks whether the event timestamp falls within the dimension version's validity interval:
 
 ```sql
 source.event_timestamp >= dimension.valid_from
@@ -218,26 +163,21 @@ AND (
 )
 ```
 
-This ensures that each fact event is associated with the dimension version
-that was valid at the event time.
+This ensures that each fact event is associated with the dimension version that was valid at the event time.
 
-### Date dimension
+### Date Dimension
 
-The fact model joins `dim_date` using the source event date and the date
-dimension's `full_date`, producing `date_key`.
+The fact model joins `dim_date` using the source event date and the date dimension's `full_date`, producing `date_key`.
 
 ## 8. Other Macros
 
 ### `generate_dimension`
 
-A separate reusable macro for generating a latest-record dimension from a
-source model. It selects the latest row per natural key using `ROW_NUMBER()`
-and creates a surrogate key.
+A separate reusable macro for generating a latest-record dimension from a source model. It selects the latest row per natural key using `ROW_NUMBER()` and creates a surrogate key.
 
 ### `generate_schema_name`
 
-Customizes dbt schema naming. It uses the target schema when no custom schema
-is supplied, otherwise it uses the explicitly configured custom schema.
+Customizes dbt schema naming. It uses the target schema when no custom schema is supplied; otherwise, it uses the explicitly configured custom schema.
 
 ## 9. dbt Data Tests
 
@@ -260,28 +200,22 @@ Configured tests include:
 | `not_null` | Checks required identifiers and SCD fields |
 | `relationships` | Checks fact foreign keys against their dimension tables |
 
-The fact table's five dimension keys are tested against the corresponding
-dimension surrogate-key columns.
+The fact table's five dimension keys are tested against the corresponding dimension surrogate-key columns.
 
-Additional SQL validation was performed separately for SCD Type 2 validity
-ranges, multiple current versions, historical overlaps, baseline/snapshot
-overlaps, fact foreign keys, and business-measure reconciliation. Those checks
-are documented separately in the Gold validation folder.
+Additional SQL validation was performed separately for SCD Type 2 validity ranges, multiple current versions, historical overlaps, baseline/snapshot overlaps, fact foreign keys, and business-measure reconciliation. Those checks are documented separately in the Gold validation folder.
 
 ## 10. Running the dbt Layer in Microsoft Fabric
 
 This project is executed through the **Microsoft Fabric dbt Job item**.
 
-Use the Fabric dbt Job interface to run the required dbt operations in
-dependency order:
+Use the Fabric dbt Job interface to run the required dbt operations in dependency order:
 
 1. Run snapshots to capture entity changes.
 2. Build baseline and dimension models.
 3. Build `dim_date` and `fact_retail`.
 4. Run the dbt data tests.
 
-The project should be tested after model changes. Review the job output and
-test results for compilation errors, model failures, and failed data tests.
+The project should be tested after model changes. Review the job output and test results for compilation errors, model failures, and failed data tests.
 
 ## Project Components
 
@@ -301,10 +235,9 @@ test results for compilation errors, model failures, and failed data tests.
 
 ## Outcome
 
-The dbt Gold layer provides a historized dimensional model and a fact table
-that associates retail events with the correct SCD Type 2 dimension versions.
-It is designed to support consistent reporting, Power BI semantic modeling,
-and executive analytics.
+The dbt Gold layer provides a historized dimensional model and a fact table that associates retail events with the correct SCD Type 2 dimension versions.
+
+It is designed to support consistent reporting, Power BI semantic modeling, and executive analytics.
 
 ---
 
